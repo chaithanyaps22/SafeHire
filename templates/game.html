@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SafeHire – Scam-Quest</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet" />
+    <style>
+        body {
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+            color: #fff;
+        }
+
+        .game-container {
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Header bar */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        #score-display {
+            font-weight: 700;
+            font-size: 1.1rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+        }
+
+        /* Progress bar */
+        #progress-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: #a5b4fc;
+            transition: width 0.4s ease;
+            font-size: 0;
+            /* hide default text */
+            margin-bottom: 1.5rem;
+        }
+
+        /* Job card */
+        .job-card {
+            background: #ffffff;
+            color: #111827;
+            border-radius: 16px;
+            padding: 1.8rem;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .job-title {
+            font-size: 1.2rem;
+            color: #1e1b4b;
+        }
+
+        .salary-badge {
+            background: #f0fdf4;
+            color: #15803d;
+            font-weight: 700;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+
+        .job-desc {
+            color: #374151;
+            font-size: 0.92rem;
+            line-height: 1.6;
+        }
+
+        /* Action buttons */
+        .btn-trust {
+            flex: 1;
+            background: #10b981;
+            color: #fff;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn-trust:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .btn-report {
+            flex: 1;
+            background: #ef4444;
+            color: #fff;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn-report:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        /* Feedback panel */
+        .feedback-panel {
+            border-radius: 12px;
+            padding: 1rem 1.2rem;
+            margin-top: 1rem;
+        }
+
+        .feedback-correct {
+            background: #f0fdf4;
+            color: #15803d;
+            border-left: 4px solid #10b981;
+        }
+
+        .feedback-wrong {
+            background: #fef2f2;
+            color: #991b1b;
+            border-left: 4px solid #ef4444;
+        }
+
+        /* Next button */
+        #next-btn {
+            display: none;
+            width: 100%;
+            margin-top: 1rem;
+            background: #4f46e5;
+            color: #fff;
+            border: none;
+            padding: 0.7rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        #next-btn:hover {
+            background: #3730a3;
+        }
+
+        /* Animate card in */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-in {
+            animation: slideIn 0.35s ease forwards;
+        }
+
+        /* Game over panel */
+        #game-over-panel {
+            display: none;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 2.5rem;
+            text-align: center;
+        }
+
+        .score-summary {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            font-size: 1.1rem;
+        }
+
+        .badges-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .badge-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1rem;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        /* Instructions tooltip */
+        .instruction-pill {
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            padding: 0.35rem 1rem;
+            font-size: 0.82rem;
+            color: #c7d2fe;
+            text-align: center;
+            margin-bottom: 1.2rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="game-container">
+
+        <!-- Header -->
+        <div class="game-header">
+            <div>
+                <a href="/dashboard" class="btn btn-sm btn-outline-light mb-2">
+                    <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+                </a>
+                <h2 class="fw-bold mb-0" style="font-size:1.5rem;">🕹️ Scam-Quest</h2>
+                <div style="color:#a5b4fc; font-size:0.82rem;">Played by {{ username }}</div>
+            </div>
+            <div id="score-display">Score: 0</div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="instruction-pill">
+            <i class="bi bi-info-circle me-1"></i>
+            Read each job posting and decide: <strong>Trust It</strong> or <strong>Report It as Scam</strong>?
+        </div>
+
+        <!-- Progress bar -->
+        <div style="background:rgba(255,255,255,0.15); border-radius:4px; height:8px; margin-bottom:1.5rem;">
+            <div id="progress-bar"
+                style="width:0%; height:8px; border-radius:4px; background:#a5b4fc; transition:width 0.4s;"></div>
+        </div>
+
+        <!-- Card area (rendered by game.js) -->
+        <div id="card-container"></div>
+
+        <!-- Feedback panel -->
+        <div id="result-feedback" class="feedback-panel" style="display:none;"></div>
+
+        <!-- Next button -->
+        <button id="next-btn" onclick="nextCard()">
+            Next Card <i class="bi bi-arrow-right ms-1"></i>
+        </button>
+
+        <!-- Game over panel -->
+        <div id="game-over-panel"></div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Load our game logic -->
+    <script src="/static/js/game.js"></script>
+</body>
+
+</html>

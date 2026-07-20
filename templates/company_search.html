@@ -1,0 +1,148 @@
+{% extends "layout.html" %}
+{% block title %}Company Search{% endblock %}
+
+{% block content %}
+<!--
+  company_search.html – Search the fraudulent company blacklist.
+  Data: built-in BLACKLIST dict from app.py + community-reported scams from DB.
+-->
+
+<div class="sh-page-header">
+    <h1><i class="bi bi-building-slash" style="color:var(--primary);"></i> Company Blacklist Search</h1>
+    <p>Search known fraudulent companies. Also shows scams reported by the SafeHire community.</p>
+</div>
+
+<!-- Live Search Input -->
+<div class="sh-card mb-3">
+    <div class="sh-input-wrap" style="max-width:500px;">
+        <input type="text" class="sh-input" id="searchBox" placeholder="Type company name to search…"
+            oninput="liveSearch(this.value)" autocomplete="off" />
+        <span class="sh-eye-btn" style="font-size:1.1rem; pointer-events:none;">
+            <i class="bi bi-search"></i>
+        </span>
+    </div>
+    <div class="text-muted-sh mt-1" style="font-size:0.8rem;">
+        Searching {{ blacklist|length }} known fraudulent companies + community reports.
+    </div>
+</div>
+
+<!-- Live search results (shown while typing) -->
+<div id="liveResults" style="display:none;" class="mb-3"></div>
+
+<!-- Full Blacklist (shown when not searching) -->
+<div id="fullList">
+    <div class="sh-card-title mb-2"
+        style="font-size:0.88rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; font-weight:600;">
+        Known Fraudulent Companies ({{ blacklist|length }})
+    </div>
+
+    {% for company in blacklist %}
+    <div class="sh-blacklist-item">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-1">
+            <div>
+                <div class="sh-blacklist-name">{{ company.name }}</div>
+                <div class="sh-blacklist-type">{{ company.type }}</div>
+                <div class="sh-blacklist-detail">{{ company.detail }}</div>
+            </div>
+            <span class="sh-badge sh-badge-fraud" style="white-space:nowrap;">
+                {{ company.reports }} reports
+            </span>
+        </div>
+    </div>
+    {% endfor %}
+
+    <!-- Community Reports -->
+    {% if community_reports %}
+    <div class="sh-card-title mb-2 mt-4"
+        style="font-size:0.88rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; font-weight:600;">
+        Community Reports ({{ community_reports|length }})
+    </div>
+
+    {% for rep in community_reports %}
+    <div class="sh-blacklist-item" style="border-color:var(--suspicious-amber);">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-1">
+            <div>
+                <div class="sh-blacklist-name">{{ rep.company_name }}</div>
+                <div class="sh-blacklist-type" style="color:var(--suspicious-amber);">
+                    {{ rep.job_title }} — Reported by {{ rep.username }}
+                </div>
+                <div class="sh-blacklist-detail">{{ rep.description[:200] }}{% if rep.description|length > 200 %}…{%
+                    endif %}</div>
+            </div>
+            <span class="sh-badge sh-badge-suspicious" style="white-space:nowrap; font-size:0.7rem;">
+                {{ rep.reported_at[:10] }}
+            </span>
+        </div>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+</div>
+
+<!-- CTA to report -->
+<div class="sh-card mt-3" style="border-left:4px solid var(--primary); background:#f5f3ff;">
+    <div class="d-flex align-items-center gap-3 flex-wrap">
+        <div style="font-size:1.8rem;">🚩</div>
+        <div class="flex-grow-1">
+            <div class="fw-bold" style="color:var(--sidebar-bg);">Found a scam not listed here?</div>
+            <div class="text-muted-sh">Help protect other students by reporting it to the community blacklist.</div>
+        </div>
+        <a href="{{ url_for('report_scam') }}" class="sh-btn sh-btn-primary">
+            <i class="bi bi-flag"></i> Report a Scam
+        </a>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    /* Live search — calls /api/company-search?q=... as user types */
+    async function liveSearch(query) {
+        const resultsDiv = document.getElementById('liveResults');
+        const fullList = document.getElementById('fullList');
+
+        if (query.length < 2) {
+            resultsDiv.style.display = 'none';
+            fullList.style.display = 'block';
+            return;
+        }
+
+        fullList.style.display = 'none';
+        resultsDiv.style.display = 'block';
+        resultsDiv.innerHTML = '<div class="text-muted-sh py-2">Searching…</div>';
+
+        try {
+            const res = await fetch('/api/company-search?q=' + encodeURIComponent(query));
+            const data = await res.json();
+
+            if (data.length === 0) {
+                resultsDiv.innerHTML = `
+          <div class="sh-card text-center py-4">
+            <div style="font-size:2rem;">✅</div>
+            <p class="text-muted-sh mt-2">
+              "<strong>${query}</strong>" not found in our blacklist.<br/>
+              Always verify manually before applying!
+            </p>
+          </div>`;
+                return;
+            }
+
+            resultsDiv.innerHTML = '';
+            data.forEach(c => {
+                const el = document.createElement('div');
+                el.className = 'sh-blacklist-item';
+                el.innerHTML = `
+          <div class="sh-blacklist-name">${c.name}</div>
+          <div class="sh-blacklist-type">${c.type}</div>
+          <div class="sh-blacklist-detail">${c.detail}</div>
+          <span class="sh-badge sh-badge-fraud mt-1">${c.reports} report(s)</span>
+        `;
+                resultsDiv.appendChild(el);
+            });
+        } catch (err) {
+            resultsDiv.innerHTML = '<div class="text-muted-sh">Search unavailable. Please try again.</div>';
+        }
+    }
+</script>
+{% endblock %}

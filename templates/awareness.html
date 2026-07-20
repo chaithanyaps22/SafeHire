@@ -1,0 +1,193 @@
+{% extends "layout.html" %}
+{% block title %}Scam Awareness{% endblock %}
+
+{% block content %}
+<!--
+  awareness.html – Scam Awareness / Learning Hub.
+  Based on EMSCAD research findings.
+  Organized into: Red Flags, Safe Practices, EMSCAD Insights, Reporting Guide.
+-->
+
+<div class="sh-page-header">
+    <h1><i class="bi bi-lightbulb" style="color:var(--primary);"></i> Scam Awareness Hub</h1>
+    <p>EMSCAD-based insights to help you identify and avoid internship fraud. Share this with your friends!</p>
+</div>
+
+<!-- ══════ SECTION 1: Red Flag Categories ══════ -->
+<div class="sh-card-title mb-3"
+    style="font-size:0.85rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.8px;">
+    🚨 Common Scam Tactics (from EMSCAD analysis of 17,880 job postings)
+</div>
+
+<div class="sh-awareness-grid mb-4">
+
+    <div class="sh-awareness-card danger-card">
+        <div class="sh-awareness-icon">💰</div>
+        <div class="sh-awareness-title">Payment for Training / Registration</div>
+        <div class="sh-awareness-desc">
+            Ranked #1 scam signal in EMSCAD. Real employers pay YOU — they never ask you to pay for training materials,
+            registration, or "joining kits." Any fee before employment is a scam.
+        </div>
+    </div>
+
+    <div class="sh-awareness-card danger-card">
+        <div class="sh-awareness-icon">🪪</div>
+        <div class="sh-awareness-title">Asking for Aadhar / Bank Details</div>
+        <div class="sh-awareness-desc">
+            No legitimate recruiter needs your Aadhar card or bank account details at the application stage. This is
+            identity theft bait. Only share these after receiving an official offer letter.
+        </div>
+    </div>
+
+    <div class="sh-awareness-card danger-card">
+        <div class="sh-awareness-icon">📱</div>
+        <div class="sh-awareness-title">WhatsApp / Telegram Only Contact</div>
+        <div class="sh-awareness-desc">
+            Professional companies use official email addresses (hr@company.com). WhatsApp-only recruiters avoid
+            traceable communication intentionally. This pattern appears in 67% of fake postings.
+        </div>
+    </div>
+
+    <div class="sh-awareness-card warning-card">
+        <div class="sh-awareness-icon">⚡</div>
+        <div class="sh-awareness-title">Urgency & Pressure Tactics</div>
+        <div class="sh-awareness-desc">
+            Words like "URGENT", "Limited Slots", "Apply Today" create panic that stops you from verifying. Legitimate
+            companies allow weeks for applications. Pressure = manipulation.
+        </div>
+    </div>
+
+    <div class="sh-awareness-card warning-card">
+        <div class="sh-awareness-icon">💸</div>
+        <div class="sh-awareness-title">Unrealistic Salary for No Skills</div>
+        <div class="sh-awareness-desc">
+            "Earn ₹50,000/week with no experience" — EMSCAD shows salary promises without skill requirements appear in
+            78% of fraudulent postings. Research market rates before getting excited.
+        </div>
+    </div>
+
+    <div class="sh-awareness-card warning-card">
+        <div class="sh-awareness-icon">🏢</div>
+        <div class="sh-awareness-title">No Company Name or "Confidential MNC"</div>
+        <div class="sh-awareness-desc">
+            91% of scam postings avoid naming the company. "Reputed MNC", "Leading Firm" or "Confidential Company" are
+            red flags. A real hiring company is never secretive about its own identity.
+        </div>
+    </div>
+
+    <div class="sh-awareness-card safe-card">
+        <div class="sh-awareness-icon">🎁</div>
+        <div class="sh-awareness-title">Impossible Perks (Free Laptop, iPhone)</div>
+        <div class="sh-awareness-desc">
+            "Free laptop provided" is bait, not benefit. Scammers use attractive promises to distract from red flags. If
+            the deal sounds too good to be true — it is.
+        </div>
+    </div>
+
+    <div class="sh-awareness-card safe-card">
+        <div class="sh-awareness-icon">✍️</div>
+        <div class="sh-awareness-title">Poor Text Quality</div>
+        <div class="sh-awareness-desc">
+            EMSCAD found that scam postings have significantly lower text quality: excessive ALL CAPS, poor grammar,
+            phrases like "do the needful" or "kindly revert." Professional postings are well-written.
+        </div>
+    </div>
+
+</div>
+
+<!-- ══════ SECTION 2: Safe Application Practices ══════ -->
+<div class="sh-card mb-4">
+    <div class="sh-card-title"><i class="bi bi-shield-check"></i> Safe Application Practices</div>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div style="background:#f0fdf4; border-radius:10px; padding:1rem;">
+                <div class="fw-bold mb-2" style="color:#15803d;">✅ Always Do This:</div>
+                <ul style="font-size:0.85rem; color:#166534; padding-left:1.2rem; margin:0;">
+                    <li>Search the company on Google + MCA India portal</li>
+                    <li>Apply through official portals (Internshala, LinkedIn, Naukri)</li>
+                    <li>Verify the HR email domain matches the company website</li>
+                    <li>Look for Glassdoor or Ambitionbox reviews</li>
+                    <li>Ask for the company's CIN / GST number if unsure</li>
+                    <li>Call the company on their official phone number</li>
+                    <li>Paste the job text into SafeHire before applying!</li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div style="background:#fef2f2; border-radius:10px; padding:1rem;">
+                <div class="fw-bold mb-2" style="color:#991b1b;">🚫 Never Do This:</div>
+                <ul style="font-size:0.85rem; color:#7f1d1d; padding-left:1.2rem; margin:0;">
+                    <li>Pay any fee to get a job or internship</li>
+                    <li>Share Aadhar, PAN, or bank details before an offer letter</li>
+                    <li>Join WhatsApp or Telegram groups for "job updates"</li>
+                    <li>Click links from unsolicited SMS job offers</li>
+                    <li>Apply to jobs with no company name listed</li>
+                    <li>Transfer money for "background check" or "security deposit"</li>
+                    <li>Ignore your gut — if something feels off, it probably is</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══════ SECTION 3: EMSCAD Research Stats ══════ -->
+<div class="sh-card mb-4">
+    <div class="sh-card-title"><i class="bi bi-bar-chart"></i> EMSCAD Dataset Insights</div>
+    <p class="text-muted-sh mb-3">
+        The Employment Scam Aegean Dataset (EMSCAD) contains 17,880 job postings — 866 fraudulent and 17,014 legitimate.
+        Analysis reveals these patterns in fraudulent postings:
+    </p>
+    <div class="row g-3">
+        {% set stats = [
+        ("78%", "Mention 'work from home' or 'earn from home'", "fraud"),
+        ("91%", "Do not name the company or use 'confidential'", "fraud"),
+        ("67%", "Use only WhatsApp or Telegram for contact", "fraud"),
+        ("84%", "Promise salary with no skill requirements", "fraud"),
+        ("73%", "Have fewer than 50 words in the description", "fraud"),
+        ("59%", "Use ALL CAPS or excessive punctuation", "suspicious"),
+        ] %}
+        {% for stat, desc, type in stats %}
+        <div class="col-md-4">
+            <div style="text-align:center; padding:1rem; background:#f8fafc; border-radius:10px;">
+                <div style="font-size:2rem; font-weight:800;
+          color:{% if type == 'fraud' %}var(--fraud-red){% else %}var(--suspicious-amber){% endif %};">
+                    {{ stat }}
+                </div>
+                <div style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">{{ desc }}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- ══════ SECTION 4: Reporting Guide ══════ -->
+<div class="sh-card" style="border-left:4px solid var(--fraud-red);">
+    <div class="sh-card-title"><i class="bi bi-telephone-outbound"></i> If You've Been Scammed — Report Here</div>
+    <div class="row g-3">
+        <div class="col-md-4 text-center">
+            <div style="font-size:2rem;">🌐</div>
+            <div class="fw-bold mt-1">National Cybercrime Portal</div>
+            <div class="text-muted-sh">cybercrime.gov.in</div>
+            <div class="text-muted-sh" style="font-size:0.78rem;">Online FIR for cyber fraud</div>
+        </div>
+        <div class="col-md-4 text-center">
+            <div style="font-size:2rem;">📞</div>
+            <div class="fw-bold mt-1">Consumer Helpline</div>
+            <div class="text-muted-sh">1800-11-4000 (toll free)</div>
+            <div class="text-muted-sh" style="font-size:0.78rem;">Mon–Sat, 9am–5pm</div>
+        </div>
+        <div class="col-md-4 text-center">
+            <div style="font-size:2rem;">🏛️</div>
+            <div class="fw-bold mt-1">Local Police Station</div>
+            <div class="text-muted-sh">File an FIR with screenshots</div>
+            <div class="text-muted-sh" style="font-size:0.78rem;">Save all chat records as evidence</div>
+        </div>
+    </div>
+    <div class="text-center mt-3">
+        <a href="{{ url_for('report_scam') }}" class="sh-btn sh-btn-danger">
+            <i class="bi bi-flag"></i> Also Report to SafeHire Community
+        </a>
+    </div>
+</div>
+
+{% endblock %}

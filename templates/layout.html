@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}SafeHire{% endblock %} – Internship Fraud Detection</title>
+
+    <!-- Bootstrap 5 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- Bootstrap Icons CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet" />
+    <!-- SafeHire unified stylesheet -->
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet" />
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+
+    <!-- Mobile Sidebar Toggle -->
+    <button class="sh-mobile-toggle" onclick="toggleSidebar()">
+        <i class="bi bi-list" style="font-size:1.3rem;"></i>
+    </button>
+
+    <div class="sh-wrapper">
+        <!-- SIDEBAR NAVIGATION -->
+        <aside class="sh-sidebar" id="sidebar">
+            <div class="sh-brand">
+                Safe<span>Hire</span>
+                <small>fraud detection v2</small>
+            </div>
+
+            <div class="sh-nav-section">
+                <div class="sh-nav-label">Main</div>
+                <a href="{{ url_for('dashboard') }}"
+                    class="sh-nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                    <i class="bi bi-grid-1x2"></i> Dashboard
+                </a>
+                <a href="{{ url_for('analyze_page') }}"
+                    class="sh-nav-link {% if request.endpoint == 'analyze_page' %}active{% endif %}">
+                    <i class="bi bi-cpu"></i> Analyze Job
+                </a>
+                <a href="{{ url_for('history') }}"
+                    class="sh-nav-link {% if request.endpoint == 'history' %}active{% endif %}">
+                    <i class="bi bi-clock-history"></i> Scan History
+                </a>
+                <a href="{{ url_for('company_search') }}"
+                    class="sh-nav-link {% if request.endpoint == 'company_search' %}active{% endif %}">
+                    <i class="bi bi-building-slash"></i> Company Search
+                </a>
+            </div>
+
+            <div class="sh-nav-section">
+                <div class="sh-nav-label">Community</div>
+                <a href="{{ url_for('report_scam') }}"
+                    class="sh-nav-link {% if request.endpoint == 'report_scam' %}active{% endif %}">
+                    <i class="bi bi-flag"></i> Report a Scam
+                </a>
+                <a href="{{ url_for('awareness') }}"
+                    class="sh-nav-link {% if request.endpoint == 'awareness' %}active{% endif %}">
+                    <i class="bi bi-lightbulb"></i> Scam Awareness
+                </a>
+            </div>
+
+            <div class="sh-nav-section">
+                <div class="sh-nav-label">More</div>
+                <a href="{{ url_for('game') }}"
+                    class="sh-nav-link {% if request.endpoint == 'game' %}active{% endif %}">
+                    <i class="bi bi-controller"></i> Scam-Quest Game
+                </a>
+                <a href="{{ url_for('support') }}"
+                    class="sh-nav-link {% if request.endpoint == 'support' %}active{% endif %}">
+                    <i class="bi bi-chat-dots"></i> Support & FAQ
+                </a>
+            </div>
+
+            <div class="sh-sidebar-footer">
+                <div class="sh-user-chip">
+                    <div class="sh-avatar">
+                        {{ session.get('username', 'U')[0].upper() if session.get('username') else 'U' }}
+                    </div>
+                    <div>
+                        <div class="sh-user-name">{{ session.get('username', 'User') }}</div>
+                        <div class="sh-user-role">Member</div>
+                    </div>
+                </div>
+                <a href="{{ url_for('logout') }}" class="sh-logout-btn">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="sh-main">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar) sidebar.classList.toggle('open');
+        }
+
+        document.addEventListener('click', function (e) {
+            const sidebar = document.getElementById('sidebar');
+            const toggle = document.querySelector('.sh-mobile-toggle');
+            if (window.innerWidth < 768 && sidebar && !sidebar.contains(e.target) && !toggle.contains(e.target)) {
+                sidebar.classList.remove('open');
+            }
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

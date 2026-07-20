@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SafeHire – Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet" />
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet" />
+    <style>
+
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="login-card">
+            <div class="text-center mb-4">
+                <div class="brand">Safe<span>Hire</span></div>
+                <p class="text-muted mt-1" style="font-size:0.9rem;">Log in to detect internship fraud</p>
+            </div>
+
+            <div id="msg-box" class="alert" role="alert"></div>
+
+            <form id="loginForm" novalidate>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Email Address</label>
+                    <input type="email" class="form-control" id="loginEmail" placeholder="you@example.com" required />
+                </div>
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Password</label>
+                    <input type="password" class="form-control" id="loginPassword" placeholder="Your password"
+                        required />
+                </div>
+                <button type="submit" class="btn-login btn" id="loginBtn">Log In</button>
+            </form>
+
+            <p class="text-center mt-3 text-muted" style="font-size:0.9rem;">
+                Don't have an account?
+                <a href="/signup" style="color:#4f46e5; font-weight:600;">Sign up free</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            btn.disabled = true; btn.textContent = 'Logging in…';
+
+            const formData = new FormData();
+            formData.append('email', document.getElementById('loginEmail').value.trim());
+            formData.append('password', document.getElementById('loginPassword').value);
+
+            try {
+                const res = await fetch('/login', { method: 'POST', body: formData });
+                const data = await res.json();
+                const msgBox = document.getElementById('msg-box');
+                msgBox.style.display = 'block';
+
+                if (data.success) {
+                    msgBox.className = 'alert alert-success';
+                    msgBox.textContent = 'Login successful! Redirecting…';
+                    setTimeout(() => window.location.href = data.redirect, 800);
+                } else {
+                    msgBox.className = 'alert alert-danger';
+                    msgBox.textContent = data.message;
+                    btn.disabled = false; btn.textContent = 'Log In';
+                }
+            } catch (err) {
+                const msgBox = document.getElementById('msg-box');
+                msgBox.style.display = 'block';
+                msgBox.className = 'alert alert-danger';
+                msgBox.textContent = 'Network error. Is Flask running?';
+                btn.disabled = false; btn.textContent = 'Log In';
+            }
+        });
+    </script>
+</body>
+
+</html>

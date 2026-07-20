@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SafeHire – Verify OTP</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet" />
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet" />
+</head>
+
+<body class="sh-auth-body">
+
+    <div class="container">
+        <div class="sh-auth-card text-center">
+
+            <!-- Lock icon -->
+            <div style="font-size:3rem; margin-bottom:0.8rem;">🔐</div>
+
+            <div class="sh-auth-brand mb-1">Safe<span>Hire</span></div>
+            <h5 class="fw-bold mt-2 mb-1" style="color:#1e1b4b;">Verify Your Identity</h5>
+
+            <!-- Tell user where OTP is -->
+            <p class="text-muted mb-4" style="font-size:0.88rem;">
+                A 6-digit OTP has been printed to the <strong>server terminal</strong>.<br />
+                Enter it below to complete your registration.
+            </p>
+
+            <!-- Alert box -->
+            <div class="sh-alert sh-alert-danger" id="msg-box" role="alert"></div>
+            <div class="sh-alert sh-alert-success" id="success-box" role="alert"></div>
+
+            <!-- OTP Form -->
+            <form id="otpForm">
+                <div class="mb-3 text-start">
+                    <label class="sh-form-label" for="otpInput">Enter OTP Code</label>
+                    <input type="text" class="sh-otp-input" id="otpInput" placeholder="— — — — — —" maxlength="6"
+                        oninput="this.value = this.value.replace(/\D/g, '')" autocomplete="one-time-code" />
+                    <div class="text-muted mt-1" style="font-size:0.78rem;">
+                        Check your terminal / server console for the OTP code.
+                    </div>
+                </div>
+
+                <button type="submit" class="sh-btn sh-btn-primary w-100 mt-2 justify-content-center" id="verifyBtn">
+                    <i class="bi bi-shield-check"></i> Verify & Create Account
+                </button>
+            </form>
+
+            <p class="mt-3 text-muted" style="font-size:0.82rem;">
+                Wrong email?
+                <a href="/signup" style="color:var(--primary);">Go back to signup</a>
+            </p>
+
+            <!-- Examiner hint box -->
+            <div class="mt-4 p-3 rounded-3 text-start" style="background:#f0fdf4; border:1px solid #bbf7d0;">
+                <div class="fw-bold mb-1" style="font-size:0.82rem; color:#15803d;">
+                    <i class="bi bi-info-circle me-1"></i>For Examiner / Demo:
+                </div>
+                <div style="font-size:0.78rem; color:#166534;">
+                    The OTP is printed to the Flask terminal window with a visible border.
+                    In a production system, this would be sent via SMS (Twilio) or email (SMTP).
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        /*
+         * OTP Verification – Step 2 of signup.
+         * POST to /verify with the entered OTP.
+         * Backend checks session["pending_user"]["otp"].
+         */
+        document.getElementById('otpForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const otp = document.getElementById('otpInput').value.trim();
+            if (otp.length !== 6) {
+                showMsg('Please enter the full 6-digit OTP.', false);
+                return;
+            }
+
+            const btn = document.getElementById('verifyBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Verifying…';
+
+            const formData = new FormData();
+            formData.append('otp', otp);
+
+            try {
+                const res = await fetch('/verify', { method: 'POST', body: formData });
+                const data = await res.json();
+
+                if (data.success) {
+                    showMsg(data.message + ' Redirecting…', true);
+                    setTimeout(() => window.location.href = data.redirect, 1500);
+                } else {
+                    showMsg(data.message, false);
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="bi bi-shield-check"></i> Verify & Create Account';
+                    document.getElementById('otpInput').value = '';
+                    document.getElementById('otpInput').focus();
+                }
+            } catch (err) {
+                showMsg('Network error. Is Flask running?', false);
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-shield-check"></i> Verify & Create Account';
+            }
+        });
+
+        function showMsg(msg, success) {
+            const errBox = document.getElementById('msg-box');
+            const sucBox = document.getElementById('success-box');
+            errBox.style.display = 'none';
+            sucBox.style.display = 'none';
+
+            if (success) {
+                sucBox.style.display = 'block';
+                sucBox.textContent = msg;
+            } else {
+                errBox.style.display = 'block';
+                errBox.textContent = msg;
+            }
+        }
+
+        /* Auto-focus OTP field */
+        document.getElementById('otpInput').focus();
+    </script>
+
+</body>
+
+</html>

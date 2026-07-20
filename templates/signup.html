@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SafeHire – Sign Up</title>
+    <!-- Bootstrap 5 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- Bootstrap Icons CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet" />
+    <!-- SafeHire unified stylesheet — no extra <style> block needed -->
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet" />
+</head>
+
+<body class="sh-auth-body">
+
+    <div class="container py-4">
+        <div class="sh-auth-card" style="max-width:540px;">
+
+            <!-- ── Brand ── -->
+            <div class="text-center mb-4">
+                <div class="sh-auth-brand">Safe<span>Hire</span></div>
+                <p class="text-muted mt-1" style="font-size:0.88rem;">
+                    Create your account to start detecting fraud
+                </p>
+            </div>
+
+            <!-- ── Alert box (shown on server error) ── -->
+            <div class="sh-alert sh-alert-danger" id="msg-box" role="alert"></div>
+
+            <!-- ════════════════════════════════════
+         SIGNUP FORM  (v2.1)
+         Fields: Full Name, Username, Email,
+                 Phone (international), Profession,
+                 Password + Confirm Password.
+         All validated with Regex in JS first,
+         then again server-side in app.py.
+         ════════════════════════════════════ -->
+            <form id="signupForm" novalidate>
+
+                <!-- ── ROW 1: Full Name + Username ── -->
+                <div class="row g-3 mb-3">
+
+                    <!-- Full Name (NEW in v2.1) -->
+                    <div class="col-md-6">
+                        <label class="sh-form-label" for="fullName">
+                            Full Name <span class="text-danger">*</span>
+                        </label>
+                        <div class="sh-input-wrap">
+                            <input type="text" class="sh-input" id="fullName" placeholder="e.g. Priya Sharma"
+                                maxlength="60" autocomplete="name" oninput="validateFullName()" />
+                            <span id="fullname-icon" class="sh-eye-btn"
+                                style="font-size:0.95rem; pointer-events:none;"></span>
+                        </div>
+                        <div class="text-danger mt-1" id="fullname-error" style="font-size:0.76rem;"></div>
+                    </div>
+
+                    <!-- Username -->
+                    <div class="col-md-6">
+                        <label class="sh-form-label" for="username">
+                            Username <span class="text-danger">*</span>
+                        </label>
+                        <div class="sh-input-wrap">
+                            <input type="text" class="sh-input" id="username" placeholder="e.g. priya_2024"
+                                maxlength="20" autocomplete="username" oninput="validateUsername()" />
+                            <span id="username-icon" class="sh-eye-btn"
+                                style="font-size:0.95rem; pointer-events:none;"></span>
+                        </div>
+                        <div class="text-danger mt-1" id="username-error" style="font-size:0.76rem;"></div>
+                    </div>
+                </div>
+
+                <!-- ── Email ── -->
+                <div class="mb-3">
+                    <label class="sh-form-label" for="email">
+                        Email Address <span class="text-danger">*</span>
+                    </label>
+                    <div class="sh-input-wrap">
+                        <input type="email" class="sh-input" id="email" placeholder="you@example.com"
+                            autocomplete="email" oninput="validateEmail()" />
+                        <span id="email-icon" class="sh-eye-btn" style="font-size:0.95rem; pointer-events:none;"></span>
+                    </div>
+                    <div class="text-danger mt-1" id="email-error" style="font-size:0.76rem;"></div>
+                    <div class="text-muted mt-1" style="font-size:0.74rem;">
+                        Format: name@domain.com — no consecutive dots, valid domain required.
+                    </div>
+                </div>
+
+                <!-- ── ROW 2: Phone + Profession ── -->
+                <div class="row g-3 mb-3">
+
+                    <!-- Phone — INTERNATIONAL (v2.1: removed +91-only restriction) -->
+                    <div class="col-md-6">
+                        <label class="sh-form-label" for="phone">
+                            Phone Number <span class="text-danger">*</span>
+                        </label>
+                        <!--
+            User can type: +447911123456  OR  9876543210  OR  +1 800 555 1234
+            JS strips spaces/hyphens/brackets then checks 7-15 digits.
+          -->
+                        <input type="tel" class="sh-input" id="phone" placeholder="+1 555 123 4567" maxlength="20"
+                            autocomplete="tel" oninput="validatePhone()" />
+                        <div class="text-danger mt-1" id="phone-error" style="font-size:0.76rem;"></div>
+                        <div class="text-muted mt-1" style="font-size:0.74rem;">
+                            International format accepted (7–15 digits).
+                        </div>
+                    </div>
+
+                    <!-- Profession Dropdown (NEW in v2.1) -->
+                    <div class="col-md-6">
+                        <label class="sh-form-label" for="profession">
+                            Profession <span class="text-danger">*</span>
+                        </label>
+                        <!--
+            Bootstrap 5 form-select gives the styled dropdown.
+            Options match ALLOWED_PROFESSIONS in app.py.
+          -->
+                        <select class="form-select" id="profession" style="height:42px; font-size:0.92rem;"
+                            onchange="validateProfession()">
+                            <option value="">— Select —</option>
+                            <option value="Student">Student</option>
+                            <option value="Job Seeker">Job Seeker</option>
+                            <option value="Recruiter">Recruiter</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <div class="text-danger mt-1" id="profession-error" style="font-size:0.76rem;"></div>
+                    </div>
+                </div>
+
+                <!-- ── Password with Eye Icon ── -->
+                <div class="mb-1">
+                    <label class="sh-form-label" for="password">
+                        Password <span class="text-danger">*</span>
+                    </label>
+                    <!--
+          HOW THE EYE ICON WORKS (explain in Viva):
+          1. The button has type="button" so it never submits the form.
+          2. toggleEye('password', 'eyeBtn1') reads input.type.
+          3. If 'password' → set type='text' (show), icon → bi-eye-slash.
+          4. If 'text'     → set type='password' (hide), icon → bi-eye.
+          5. input.focus() keeps the cursor inside the field.
+        -->
+                    <div class="sh-input-wrap">
+                        <input type="password" class="sh-input" id="password" placeholder="Min 8 characters"
+                            autocomplete="new-password" oninput="validatePassword()" />
+                        <button type="button" class="sh-eye-btn" id="eyeBtn1" onclick="toggleEye('password', 'eyeBtn1')"
+                            title="Show / hide password" aria-label="Toggle password visibility">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Password strength bar -->
+                <div class="sh-strength-track mb-1">
+                    <div class="sh-strength-fill" id="strength-bar"></div>
+                </div>
+
+                <!-- Password requirements checklist -->
+                <ul class="sh-req-list mb-3" aria-label="Password requirements">
+                    <li class="sh-req-item" id="req-len">At least 8 characters</li>
+                    <li class="sh-req-item" id="req-upper">At least 1 uppercase letter (A–Z)</li>
+                    <li class="sh-req-item" id="req-lower">At least 1 lowercase letter (a–z)</li>
+                    <li class="sh-req-item" id="req-num">At least 1 number (0–9)</li>
+                    <li class="sh-req-item" id="req-special">At least 1 special character (@$!%*?&)</li>
+                </ul>
+
+                <!-- ── Confirm Password with Eye Icon ── -->
+                <div class="mb-4">
+                    <label class="sh-form-label" for="confirmPassword">
+                        Confirm Password <span class="text-danger">*</span>
+                    </label>
+                    <div class="sh-input-wrap">
+                        <input type="password" class="sh-input" id="confirmPassword" placeholder="Repeat your password"
+                            autocomplete="new-password" oninput="validateConfirm()" />
+                        <button type="button" class="sh-eye-btn" id="eyeBtn2"
+                            onclick="toggleEye('confirmPassword', 'eyeBtn2')" title="Show / hide password"
+                            aria-label="Toggle confirm password visibility">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                    <div class="text-danger mt-1" id="confirm-error" style="font-size:0.76rem;"></div>
+                </div>
+
+                <!-- ── Submit — stays disabled until ALL 7 fields pass ── -->
+                <button type="submit" class="sh-btn sh-btn-primary w-100 justify-content-center" id="submitBtn"
+                    disabled>
+                    <i class="bi bi-person-plus"></i> Create Account
+                </button>
+
+            </form>
+
+            <p class="text-center mt-3 text-muted" style="font-size:0.88rem;">
+                Already have an account?
+                <a href="/login" style="color:var(--primary); font-weight:600;">Log in</a>
+            </p>
+
+        </div>
+    </div><!-- end container -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        /*
+         * signup.html — Validation & Eye Toggle  (v2.1)
+         *
+         * What changed from v2.0:
+         *   + validateFullName()   — new field
+         *   + validateProfession() — new dropdown
+         *   + Phone regex updated  — international (7-15 digits, optional +)
+         *   + Email regex updated  — no consecutive dots, valid TLD required
+         *   + fieldValid now tracks 7 keys instead of 5
+         *   + toggleEye() is unchanged
+         */
+
+        // ══════════════════════════════════════════
+        //  REGEX PATTERNS  (each one is explained below)
+        // ══════════════════════════════════════════
+        const REGEX = {
+
+            // Full name: 2-60 chars, only letters and spaces
+            fullName: /^[A-Za-z\s]{2,60}$/,
+
+            // Username: 3-20 chars, letters + digits + underscore only
+            username: /^[a-zA-Z0-9_]{3,20}$/,
+
+            /*
+             * EMAIL (stricter than v2.0)
+             * Rejects: a..b@x.com (consecutive dots)
+             *          a.@x.com   (dot right before @)
+             *          a@x-.com   (hyphen right before dot)
+             *          a@x.c      (single-char TLD)
+             *
+             * Allows: user@domain.com, user+tag@sub.domain.org
+             *
+             * Step-by-step:
+             *  (?!.*\.\.)           no consecutive dots anywhere
+             *  [a-zA-Z0-9]          local part starts with letter/digit
+             *  [a-zA-Z0-9.+_\-]*   local part body
+             *  (?<!\.)              local part must NOT end with dot (lookbehind)
+             *  @                    @ symbol
+             *  [a-zA-Z0-9]          domain starts with letter/digit
+             *  [a-zA-Z0-9\-]*       domain body (hyphens ok in middle)
+             *  (?<!\-)              domain must NOT end with hyphen
+             *  \.                   dot separator
+             *  [a-zA-Z]{2,}         TLD: at least 2 letters (.com, .in, .org…)
+             */
+            email: /^(?=[a-zA-Z0-9.+_\-@]{1,254}$)(?!.*\.\.)[a-zA-Z0-9][a-zA-Z0-9.+_\-]{5,63}(?<!\.)@[a-zA-Z0-9][a-zA-Z0-9\-]*(?<!\-)(?:\.[a-zA-Z0-9\-]+)*\.[a-zA-Z]{2,}$/ ,
+
+            /*
+             * PHONE — INTERNATIONAL (v2.1)
+             * Optional leading '+', then 7-15 digits.
+             * Spaces, hyphens, and brackets are stripped BEFORE this test.
+             * Examples that pass: +447911123456  9876543210  +1800555
+             */
+            phone: /^\+?\d{7,15}$/,
+
+            // Password: min 8 chars, must contain upper + lower + digit + special
+            password: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/
+        };
+
+        // One entry per field — all must be true to enable the submit button
+        const fieldValid = {
+            fullName: false,
+            username: false,
+            email: false,
+            phone: false,
+            profession: false,
+            password: false,
+            confirm: false
+        };
+
+        // ══════════════════════════════════════════
+        //  HELPERS
+        // ══════════════════════════════════════════
+
+        // Show a green tick or red cross next to a field
+        function setIcon(iconId, valid) {
+            const el = document.getElementById(iconId);
+            if (!el) return;
+            el.innerHTML = valid
+                ? '<i class="bi bi-check-circle-fill" style="color:#10b981;"></i>'
+                : '<i class="bi bi-x-circle-fill"     style="color:#ef4444;"></i>';
+        }
+
+        // Enable or disable the submit button based on all fields
+        function checkFormValidity() {
+            document.getElementById('submitBtn').disabled =
+                !Object.values(fieldValid).every(Boolean);
+        }
+
+        // ══════════════════════════════════════════
+        //  EYE ICON TOGGLE
+        //  Works identically for both password fields.
+        // ══════════════════════════════════════════
+        function toggleEye(inputId, btnId) {
+            const input = document.getElementById(inputId);
+            const btn = document.getElementById(btnId);
+            const icon = btn.querySelector('i');
+
+            if (input.type === 'password') {
+                input.type = 'text';             // show characters
+                icon.className = 'bi bi-eye-slash';  // icon: "click to hide"
+            } else {
+                input.type = 'password';         // hide characters
+                icon.className = 'bi bi-eye';        // icon: "click to show"
+            }
+            input.focus();
+        }
+
+        // ══════════════════════════════════════════
+        //  FIELD VALIDATORS
+        // ══════════════════════════════════════════
+
+        function validateFullName() {
+            const val = document.getElementById('fullName').value.trim();
+            const ok = REGEX.fullName.test(val);
+            fieldValid.fullName = ok;
+            setIcon('fullname-icon', ok);
+            document.getElementById('fullname-error').textContent = ok ? '' :
+                val.length < 2 ? 'Too short (minimum 2 characters)' :
+                    val.length > 60 ? 'Too long (maximum 60 characters)' :
+                        'Only letters and spaces are allowed';
+            checkFormValidity();
+        }
+
+        function validateUsername() {
+            const val = document.getElementById('username').value.trim();
+            const ok = REGEX.username.test(val);
+            fieldValid.username = ok;
+            setIcon('username-icon', ok);
+            document.getElementById('username-error').textContent = ok ? '' :
+                val.length < 3 ? 'Too short (minimum 3 characters)' :
+                    val.length > 20 ? 'Too long (maximum 20 characters)' :
+                        'Only letters, numbers, and underscore allowed';
+            checkFormValidity();
+        }
+
+        function validateEmail() {
+            const val = document.getElementById('email').value.trim();
+            const ok = REGEX.email.test(val);
+            fieldValid.email = ok;
+            setIcon('email-icon', ok);
+
+            // Give a specific, helpful error instead of a generic message
+            let msg = '';
+            if (!ok && val.length > 0) {
+                if (!val.includes('@')) msg = 'Missing the @ symbol';
+                else if (/\.\./.test(val)) msg = 'Consecutive dots (..) are not allowed';
+                else if (/\.\@/.test(val)) msg = 'A dot cannot appear right before @';
+                else if (!/\.[a-zA-Z]{2,}$/.test(val)) msg = 'Needs a valid ending like .com or .in';
+                else msg = 'Invalid email — use the format name@domain.com';
+            }
+            document.getElementById('email-error').textContent = msg;
+            checkFormValidity();
+        }
+
+        function validatePhone() {
+            // Strip whitespace, hyphens, and parentheses before testing
+            const cleaned = document.getElementById('phone').value.replace(/[\s\-\(\)]/g, '');
+            const ok = REGEX.phone.test(cleaned);
+            fieldValid.phone = ok;
+
+            let msg = '';
+            if (!ok && cleaned.length > 0) {
+                const digits = cleaned.replace(/^\+/, '');  // remove leading + for length check
+                if (digits.length < 7) msg = 'Too short — minimum 7 digits required';
+                else if (digits.length > 15) msg = 'Too long — maximum 15 digits allowed';
+                else msg = 'Only digits are allowed (with optional leading +)';
+            }
+            document.getElementById('phone-error').textContent = msg;
+            checkFormValidity();
+        }
+
+        function validateProfession() {
+            const val = document.getElementById('profession').value;
+            const ok = val !== '';
+            fieldValid.profession = ok;
+            document.getElementById('profession-error').textContent =
+                ok ? '' : 'Please select your profession';
+            checkFormValidity();
+        }
+
+        function validatePassword() {
+            const val = document.getElementById('password').value;
+
+            const checks = {
+                'req-len': val.length >= 8,
+                'req-upper': /[A-Z]/.test(val),
+                'req-lower': /[a-z]/.test(val),
+                'req-num': /\d/.test(val),
+                'req-special': /[@$!%*?&]/.test(val),
+            };
+            let metCount = 0;
+            for (const [id, met] of Object.entries(checks)) {
+                document.getElementById(id).classList.toggle('met', met);
+                if (met) metCount++;
+            }
+
+            // Colour the strength bar from red → green as requirements are met
+            const bar = document.getElementById('strength-bar');
+            const colors = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#16a34a'];
+            bar.style.width = (metCount * 20) + '%';
+            bar.style.background = colors[metCount - 1] || '#e5e7eb';
+
+            fieldValid.password = REGEX.password.test(val);
+
+            // Re-validate confirm field whenever password changes
+            if (document.getElementById('confirmPassword').value) validateConfirm();
+            checkFormValidity();
+        }
+
+        function validateConfirm() {
+            const pass = document.getElementById('password').value;
+            const confirm = document.getElementById('confirmPassword').value;
+            const ok = pass === confirm && confirm.length > 0;
+            fieldValid.confirm = ok;
+            document.getElementById('confirm-error').textContent =
+                ok ? '' : 'Passwords do not match';
+            checkFormValidity();
+        }
+
+        // ══════════════════════════════════════════
+        //  FORM SUBMISSION
+        // ══════════════════════════════════════════
+        document.getElementById('signupForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Checking…';
+
+            const fd = new FormData();
+            fd.append('full_name', document.getElementById('fullName').value.trim());
+            fd.append('username', document.getElementById('username').value.trim());
+            fd.append('email', document.getElementById('email').value.trim());
+            // Send cleaned phone (spaces/hyphens removed)
+            fd.append('phone', document.getElementById('phone').value.replace(/[\s\-\(\)]/g, ''));
+            fd.append('profession', document.getElementById('profession').value);
+            fd.append('password', document.getElementById('password').value);
+            fd.append('confirm_password', document.getElementById('confirmPassword').value);
+
+            const box = document.getElementById('msg-box');
+            box.style.display = 'none';
+
+            try {
+                const res = await fetch('/signup', { method: 'POST', body: fd });
+                const data = await res.json();  // always JSON from Flask
+
+                if (data.success) {
+                    window.location.href = data.redirect;  // → /verify (OTP page)
+                } else {
+                    box.style.display = 'block';
+                    box.textContent = data.message;
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="bi bi-person-plus"></i> Create Account';
+                }
+            } catch (err) {
+                // Fires if Flask returned a non-JSON response (e.g. HTML 500 error page).
+                // Open DevTools → Network tab to inspect the actual server response.
+                box.style.display = 'block';
+                box.textContent = 'Network error — check that Flask is running (python app.py).';
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-person-plus"></i> Create Account';
+                console.error('Signup fetch error:', err);
+            }
+        });
+    </script>
+
+</body>
+
+</html>

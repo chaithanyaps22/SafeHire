@@ -1,0 +1,326 @@
+{% extends "layout.html" %}
+{% block title %}Analyze Job{% endblock %}
+
+{% block content %}
+<!--
+  analyze.html – Dedicated fraud detection page.
+  Features: text input, result panel, "Why SafeHire Flagged This", PDF download.
+-->
+
+<div class="sh-page-header">
+    <h1><i class="bi bi-cpu" style="color:var(--primary);"></i> Analyze a Job Posting</h1>
+    <p>Paste any internship or job posting below. Our engine checks 25+ EMSCAD-derived red flags.</p>
+</div>
+
+<div class="row g-4">
+
+    <!-- ── Left: Input Card ── -->
+    <div class="col-lg-8">
+        <div class="sh-card">
+            <div class="sh-card-title"><i class="bi bi-pencil-square"></i> Job Details</div>
+
+            <!-- Job Title Input -->
+            <div class="mb-3">
+                <label class="sh-form-label" for="jobTitle">Job / Internship Title (optional)</label>
+                <input type="text" class="sh-input" id="jobTitle" placeholder="e.g. Data Entry Intern at XYZ Corp" />
+            </div>
+
+            <!-- Job Text Textarea -->
+            <div class="mb-2">
+                <label class="sh-form-label" for="jobText">Full Job Description</label>
+                <textarea class="sh-input sh-textarea" id="jobText"
+                    placeholder="Paste the complete job posting here…&#10;&#10;Example: 'URGENT! Earn ₹50,000/week. No experience. WhatsApp only. Limited slots!'"
+                    oninput="updateCount()"></textarea>
+            </div>
+            <div class="d-flex justify-content-between mb-3">
+                <span style="font-size:0.75rem; color:var(--text-muted);">Min 20 characters</span>
+                <span style="font-size:0.75rem; color:var(--text-muted);">
+                    <span id="charCount">0</span> / 2000
+                </span>
+            </div>
+
+            <!-- Sample buttons (help examiner demo quickly) -->
+            <div class="mb-3">
+                <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:5px;">Try a sample:</div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <button class="sh-btn sh-btn-outline" style="font-size:0.78rem; padding:4px 10px;"
+                        onclick="loadSample('fraud')">
+                        🚨 Fraud Sample
+                    </button>
+                    <button class="sh-btn sh-btn-outline" style="font-size:0.78rem; padding:4px 10px;"
+                        onclick="loadSample('legit')">
+                        ✅ Legit Sample
+                    </button>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button class="sh-btn sh-btn-primary" onclick="analyzeText()" id="analyzeBtn">
+                    <i class="bi bi-cpu"></i> Analyze Now
+                </button>
+                <button class="sh-btn sh-btn-outline" onclick="clearForm()">
+                    Clear
+                </button>
+            </div>
+
+            <!-- Loading -->
+            <div id="loadingDiv" style="display:none;" class="text-center py-3">
+                <div class="spinner-border text-primary" style="width:1.4rem;height:1.4rem;" role="status"></div>
+                <span class="ms-2 text-muted-sh">Analyzing…</span>
+            </div>
+
+        </div>
+
+        <!-- Tips Card -->
+        <div class="sh-card" style="border-left:4px solid var(--primary);">
+            <div class="sh-card-title"><i class="bi bi-info-circle"></i> What We Check</div>
+            <ul style="font-size:0.83rem; color:var(--text-muted); padding-left:1.2rem; margin:0;">
+                <li>Unrealistic salary vs skill mismatch</li>
+                <li>Missing registered company name</li>
+                <li>Payment / fee requests</li>
+                <li>WhatsApp / Telegram-only contact</li>
+                <li>Pressure words (URGENT, Limited slots)</li>
+                <li>Personal mobile numbers in posting</li>
+                <li>Text length and quality (EMSCAD feature)</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ── Right: Result Panel ── -->
+    <div class="col-lg-4">
+
+        <!-- Empty state -->
+        <div id="emptyState" class="sh-card text-center py-5">
+            <div style="font-size:3.5rem;">🔍</div>
+            <h5 class="mt-3 fw-bold" style="color:var(--sidebar-bg);">Ready to Analyze</h5>
+            <p class="text-muted-sh">Paste a job description on the left and click Analyze Now.</p>
+        </div>
+
+        <!-- Result panel (hidden until analysis done) -->
+        <div id="sh-result-panel">
+
+            <!-- Verdict row -->
+            <div class="d-flex align-items-center gap-3 mb-3 flex-wrap">
+                <div>
+                    <div
+                        style="font-size:0.72rem; text-transform:uppercase; letter-spacing:1px; color:var(--text-muted);">
+                        Verdict</div>
+                    <div class="sh-result-verdict" id="verdictText">FRAUD</div>
+                </div>
+                <div class="flex-grow-1" style="min-width:160px;">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span style="font-size:0.78rem; color:var(--text-muted);">Confidence</span>
+                        <span id="confidenceLabel" style="font-size:0.82rem; font-weight:700;"></span>
+                    </div>
+                    <div class="sh-confidence-track">
+                        <div class="sh-confidence-fill" id="confidenceFill"></div>
+                    </div>
+                </div>
+                <div>
+                    <div style="font-size:0.72rem; color:var(--text-muted);">Risk Score</div>
+                    <div id="scoreText" class="fw-bold" style="font-size:1.4rem;"></div>
+                </div>
+            </div>
+
+            <!-- ── Red Flags ── -->
+            <div class="sh-card mb-3" style="padding:1rem;">
+                <div class="sh-card-title" style="margin-bottom:0.7rem;">
+                    <i class="bi bi-flag-fill text-fraud"></i> Red Flags Detected
+                </div>
+                <div id="flagsDiv">
+                    <p class="text-muted-sh" id="noFlagsMsg" style="display:none;">No major red flags triggered.</p>
+                </div>
+            </div>
+
+            <!-- ── Why SafeHire Flagged This (AI Knowledge Feature) ── -->
+            <div class="sh-card mb-3" style="padding:1rem;" id="whyCard">
+                <div class="sh-card-title" style="margin-bottom:0.7rem;">
+                    <i class="bi bi-robot text-primary-brand"></i> Why SafeHire Flagged This
+                </div>
+                <p class="text-muted-sh" style="font-size:0.82rem; margin-bottom:0.7rem;">
+                    EMSCAD research explains why each pattern is dangerous:
+                </p>
+                <div id="whyDiv"></div>
+                <p id="noWhyMsg" class="text-muted-sh" style="display:none;">
+                    This posting follows expected legitimate patterns.
+                </p>
+            </div>
+
+            <!-- ── Download Report button ── -->
+            <div id="reportBtnDiv" style="display:none;">
+                <a id="reportLink" href="#" class="sh-btn sh-btn-success w-100 justify-content-center">
+                    <i class="bi bi-file-earmark-pdf"></i> Download Analysis Report (PDF/TXT)
+                </a>
+                <p class="text-muted-sh text-center mt-1" style="font-size:0.75rem;">
+                    Report includes job title, risk level, all red flags, and EMSCAD explanations.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    /*
+     * analyze.html – Client-side logic
+     * Sends job text to /api/detect and renders the full result.
+     */
+
+    // ── Character counter ──
+    function updateCount() {
+        const len = document.getElementById('jobText').value.length;
+        document.getElementById('charCount').textContent = len;
+    }
+
+    function clearForm() {
+        document.getElementById('jobText').value = '';
+        document.getElementById('jobTitle').value = '';
+        document.getElementById('charCount').textContent = '0';
+        document.getElementById('sh-result-panel').style.display = 'none';
+        document.getElementById('emptyState').style.display = 'block';
+    }
+
+    // ── Sample texts for demo ──
+    const SAMPLES = {
+        fraud: {
+            title: "Data Entry Operator – Work From Home",
+            text: "URGENT HIRING! Earn ₹50,000 per week working from home! No experience required. No interview needed – direct joining. WhatsApp only: 9876543210. Pay a registration fee of ₹299 to receive your kit. Limited slots available – act now! Our confidential MNC company is hiring immediately. Guaranteed income. Do the needful and apply today."
+        },
+        legit: {
+            title: "Software Engineering Intern – Infosys",
+            text: "Infosys Limited is inviting applications for a Software Engineering Internship at our Bangalore office. Duration: 6 months. Stipend: ₹15,000/month. Requirements: Final year students with knowledge of Python, Java, or SQL. Candidates will undergo a 2-round interview process including an aptitude test and technical round. Background verification is mandatory. Apply via careers.infosys.com. CIN: L85110KA1981PLC013115."
+        }
+    };
+
+    function loadSample(type) {
+        const s = SAMPLES[type];
+        document.getElementById('jobTitle').value = s.title;
+        document.getElementById('jobText').value = s.text;
+        updateCount();
+    }
+
+    // ── Main analysis function ──
+    async function analyzeText() {
+        const text = document.getElementById('jobText').value.trim();
+        const title = document.getElementById('jobTitle').value.trim() || 'Untitled';
+
+        if (text.length < 20) {
+            alert('Please enter at least 20 characters of job description.');
+            return;
+        }
+
+        document.getElementById('loadingDiv').style.display = 'block';
+        document.getElementById('analyzeBtn').disabled = true;
+        document.getElementById('sh-result-panel').style.display = 'none';
+        document.getElementById('emptyState').style.display = 'none';
+
+        try {
+            const res = await fetch('/api/detect', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text, title })
+            });
+            const data = await res.json();
+
+            document.getElementById('loadingDiv').style.display = 'none';
+            document.getElementById('analyzeBtn').disabled = false;
+
+            if (data.error) { alert(data.error); return; }
+            renderResult(data);
+
+        } catch (err) {
+            document.getElementById('loadingDiv').style.display = 'none';
+            document.getElementById('analyzeBtn').disabled = false;
+            // This will show the ACTUAL error (e.g., "Cannot set properties of null")
+            alert('JavaScript Error: ' + err.message);
+            console.error(err); // Look at F12 Console for the line number
+        }
+
+    }
+
+    function renderResult(data) {
+        // 1. Verdict
+        const verdictEl = document.getElementById('verdictText');
+        if (verdictEl && data.result) {
+            verdictEl.textContent = data.result;
+            verdictEl.className = 'sh-result-verdict sh-result-' + data.result.toLowerCase();
+        }
+
+        // 2. Confidence bar
+        const fill = document.getElementById('confidenceFill');
+        if (fill) {
+            fill.style.width = '0%';
+            const barColors = { FRAUD: '#ef4444', SUSPICIOUS: '#f59e0b', LEGITIMATE: '#10b981' };
+            fill.style.background = barColors[data.result] || '#4f46e5';
+            setTimeout(() => { fill.style.width = data.confidence + '%'; }, 60);
+        }
+
+        // 3. Labels
+        const confLabel = document.getElementById('confidenceLabel');
+        if (confLabel) confLabel.textContent = data.confidence + '% confidence';
+
+        const scoreText = document.getElementById('scoreText');
+        if (scoreText) scoreText.textContent = data.score;
+
+        // 4. Red flags
+        const flagsDiv = document.getElementById('flagsDiv');
+        if (flagsDiv) {
+            flagsDiv.innerHTML = '';
+            if (data.flags && data.flags.length > 0) {
+                const noFlags = document.getElementById('noFlagsMsg');
+                if (noFlags) noFlags.style.display = 'none';
+                data.flags.forEach(f => {
+                    const d = document.createElement('div');
+                    d.className = 'sh-flag-item';
+                    d.innerHTML = '<i class="bi bi-exclamation-triangle-fill me-1"></i>' + f;
+                    flagsDiv.appendChild(d);
+                });
+            } else {
+                const noFlags = document.getElementById('noFlagsMsg');
+                if (noFlags) noFlags.style.display = 'block';
+            }
+        }
+
+        // 5. Why SafeHire
+        const whyDiv = document.getElementById('whyDiv');
+        if (whyDiv) {
+            whyDiv.innerHTML = '';
+            if (data.explanations && data.explanations.length > 0) {
+                const noWhy = document.getElementById('noWhyMsg');
+                if (noWhy) noWhy.style.display = 'none';
+                data.explanations.forEach(exp => {
+                    const d = document.createElement('div');
+                    d.className = 'sh-why-item';
+                    d.innerHTML = `<div class="trigger">${exp.trigger}</div><div class="reason">${exp.reason}</div>`;
+                    whyDiv.appendChild(d);
+                });
+            } else {
+                const noWhy = document.getElementById('noWhyMsg');
+                if (noWhy) noWhy.style.display = 'block';
+            }
+        }
+
+        // 6. PDF Report
+        if (data.scan_id) {
+            const btnDiv = document.getElementById('reportBtnDiv');
+            const link = document.getElementById('reportLink');
+            if (btnDiv && link) {
+                link.href = '/report/download/' + data.scan_id;
+                btnDiv.style.display = 'block';
+            }
+        }
+
+        // 7. Show result panel
+        const panel = document.getElementById('sh-result-panel');
+        if (panel) {
+            panel.style.display = 'block';
+            panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+</script>
+{% endblock %}

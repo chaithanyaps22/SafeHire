@@ -1,0 +1,185 @@
+{% extends "layout.html" %}
+{% block title %}Report a Scam{% endblock %}
+
+{% block content %}
+<!--
+  report_scam.html – Community scam reporting form.
+  Submissions go into the reported_scams table in the DB
+  and appear on the Company Search page for other users.
+-->
+
+<div class="sh-page-header">
+    <h1><i class="bi bi-flag" style="color:var(--fraud-red);"></i> Report a Scam</h1>
+    <p>Warn other students! Your report will appear on the community blacklist after submission.</p>
+</div>
+
+<div class="row g-4">
+
+    <!-- ── Report Form ── -->
+    <div class="col-lg-7">
+        <div class="sh-card">
+            <div class="sh-card-title"><i class="bi bi-pencil-square"></i> Scam Report Details</div>
+
+            <!-- Alert messages -->
+            <div class="sh-alert sh-alert-success" id="success-msg" role="alert"></div>
+            <div class="sh-alert sh-alert-danger" id="error-msg" role="alert"></div>
+
+            <form id="reportForm" novalidate>
+
+                <!-- Company Name -->
+                <div class="mb-3">
+                    <label class="sh-form-label" for="companyName">
+                        Company / Organization Name <span class="text-fraud">*</span>
+                    </label>
+                    <input type="text" class="sh-input" id="companyName"
+                        placeholder="e.g. QuickCash India, HomeBiz Solutions" maxlength="100" required />
+                    <div class="text-muted-sh mt-1" style="font-size:0.78rem;">
+                        Write exactly as it appeared in the posting.
+                    </div>
+                </div>
+
+                <!-- Job Title -->
+                <div class="mb-3">
+                    <label class="sh-form-label" for="jobTitle">
+                        Job / Internship Title <span class="text-fraud">*</span>
+                    </label>
+                    <input type="text" class="sh-input" id="jobTitle"
+                        placeholder="e.g. Data Entry Operator, Part-time Reseller" maxlength="100" required />
+                </div>
+
+                <!-- Description of Scam -->
+                <div class="mb-3">
+                    <label class="sh-form-label" for="description">
+                        Describe the Scam <span class="text-fraud">*</span>
+                    </label>
+                    <textarea class="sh-input sh-textarea" id="description" style="min-height:130px;"
+                        placeholder="Describe what happened:&#10;- What did they ask for? (fee, Aadhar, bank details?)&#10;- Where did you find the posting? (WhatsApp, Telegram, website?)&#10;- What was promised vs what actually happened?"
+                        oninput="updateDescCount()" required></textarea>
+                    <div class="d-flex justify-content-between mt-1">
+                        <span class="text-muted-sh" style="font-size:0.75rem;">Minimum 30 characters</span>
+                        <span class="text-muted-sh" style="font-size:0.75rem;"><span id="descCount">0</span>/1000</span>
+                    </div>
+                </div>
+
+                <!-- Contact Info (optional) -->
+                <div class="mb-4">
+                    <label class="sh-form-label" for="contactInfo">
+                        Scammer's Contact Info (optional, helps investigations)
+                    </label>
+                    <input type="text" class="sh-input" id="contactInfo"
+                        placeholder="Phone number, email, or Telegram handle used by scammer" maxlength="200" />
+                    <div class="text-muted-sh mt-1" style="font-size:0.78rem;">
+                        This is only used for community warnings, not legal proceedings.
+                    </div>
+                </div>
+
+                <button type="submit" class="sh-btn sh-btn-danger w-100 justify-content-center" id="submitBtn">
+                    <i class="bi bi-flag-fill"></i> Submit Report to Community
+                </button>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- ── Info Sidebar ── -->
+    <div class="col-lg-5">
+
+        <div class="sh-card mb-3" style="border-left:4px solid var(--suspicious-amber);">
+            <div class="sh-card-title"><i class="bi bi-info-circle"></i> What Happens Next?</div>
+            <ol style="font-size:0.87rem; color:var(--text-muted); padding-left:1.2rem;">
+                <li class="mb-2">Your report is saved to the SafeHire database.</li>
+                <li class="mb-2">It appears on the <strong>Company Search</strong> page for all logged-in users.</li>
+                <li class="mb-2">Other students searching that company name will see your warning.</li>
+                <li class="mb-2">Your username is shown alongside the report.</li>
+            </ol>
+            <div class="text-muted-sh" style="font-size:0.78rem; margin-top:0.5rem;">
+                ⚠ Please only submit genuine reports. False reports harm legitimate companies.
+            </div>
+        </div>
+
+        <div class="sh-card" style="border-left:4px solid var(--fraud-red);">
+            <div class="sh-card-title"><i class="bi bi-telephone-outbound"></i> Also Report Officially</div>
+            <p class="text-muted-sh" style="font-size:0.85rem;">
+                For financial loss or serious fraud, file a formal complaint:
+            </p>
+            <ul style="font-size:0.85rem; color:var(--text-muted); padding-left:1.2rem; margin:0;">
+                <li><strong>cybercrime.gov.in</strong> — online FIR portal</li>
+                <li><strong>1800-11-4000</strong> — National Consumer Helpline</li>
+                <li>Your local police station (bring screenshots)</li>
+            </ul>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    /*
+     * report_scam.html – Form submission logic.
+     * POST to /report-scam; on success show confirmation message.
+     */
+
+    function updateDescCount() {
+        const len = document.getElementById('description').value.length;
+        document.getElementById('descCount').textContent = len;
+    }
+
+    document.getElementById('reportForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const btn = document.getElementById('submitBtn');
+        const successMsg = document.getElementById('success-msg');
+        const errorMsg = document.getElementById('error-msg');
+        successMsg.style.display = 'none';
+        errorMsg.style.display = 'none';
+
+        const company = document.getElementById('companyName').value.trim();
+        const jobTitle = document.getElementById('jobTitle').value.trim();
+        const desc = document.getElementById('description').value.trim();
+        const contact = document.getElementById('contactInfo').value.trim();
+
+        if (!company || !jobTitle || !desc) {
+            errorMsg.style.display = 'block';
+            errorMsg.textContent = 'Please fill in Company Name, Job Title, and Description.';
+            return;
+        }
+        if (desc.length < 30) {
+            errorMsg.style.display = 'block';
+            errorMsg.textContent = 'Description is too short — please provide at least 30 characters.';
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Submitting…';
+
+        const fd = new FormData();
+        fd.append('company_name', company);
+        fd.append('job_title', jobTitle);
+        fd.append('description', desc);
+        fd.append('contact_info', contact);
+
+        try {
+            const res = await fetch('/report-scam', { method: 'POST', body: fd });
+            const data = await res.json();
+
+            if (data.success) {
+                successMsg.style.display = 'block';
+                successMsg.textContent = '✅ ' + data.message;
+                document.getElementById('reportForm').reset();
+                document.getElementById('descCount').textContent = '0';
+            } else {
+                errorMsg.style.display = 'block';
+                errorMsg.textContent = data.message;
+            }
+        } catch (err) {
+            errorMsg.style.display = 'block';
+            errorMsg.textContent = 'Network error. Is Flask running?';
+        }
+
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-flag-fill"></i> Submit Report to Community';
+    });
+</script>
+{% endblock %}
